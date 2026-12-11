@@ -2,7 +2,7 @@ import Foundation
 public import Spring
 import Testing
 
-extension Double: @retroactive Exponential.`Protocol` {
+extension Swift::Double: Exponential.`Protocol` {
     public static func exp(_ x: Double) -> Double { Foundation.exp(x) }
     public static func expm1(_ x: Double) -> Double { Foundation.expm1(x) }
     public static func exp2(_ x: Double) -> Double { Foundation.exp2(x) }
@@ -12,7 +12,7 @@ extension Double: @retroactive Exponential.`Protocol` {
     public static func log10(_ x: Double) -> Double { Foundation.log10(x) }
 }
 
-extension Double: @retroactive Trigonometry.Circular {
+extension Swift::Double: Trigonometry.Circular {
     public static func sin(_ x: Double) -> Double { Foundation.sin(x) }
     public static func cos(_ x: Double) -> Double { Foundation.cos(x) }
     public static func tan(_ x: Double) -> Double { Foundation.tan(x) }
@@ -27,7 +27,6 @@ enum `Spring Tests` {}
 extension `Spring Tests` {
     fileprivate typealias State = Spring<Double>.State
 
-    /// One spring per regime, and an undamped one, with unequal mass, stiffness and damping.
     fileprivate static func springs() throws(Spring<Double>.Error) -> [Spring<Double>] {
         [
             try Spring(mass: 2, stiffness: 50, damping: 0),

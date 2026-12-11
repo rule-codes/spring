@@ -1,5 +1,5 @@
 extension Spring {
-    public struct State {
+    @frozen public struct State {
         public var displacement: Scalar
         public var velocity: Scalar
 

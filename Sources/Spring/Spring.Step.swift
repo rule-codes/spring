@@ -1,5 +1,5 @@
 extension Spring {
-    public struct Step {
+    @frozen public struct Step {
         public let interval: Scalar
         @usableFromInline let kept: State
         @usableFromInline let kicked: State

@@ -1,4 +1,4 @@
-public struct Spring<Scalar: BinaryFloatingPoint> {
+@frozen public struct Spring<Scalar: BinaryFloatingPoint> {
     public let mass: Scalar
     public let stiffness: Scalar
     public let damping: Scalar
