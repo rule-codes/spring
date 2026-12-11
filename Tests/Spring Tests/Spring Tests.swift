@@ -44,6 +44,14 @@ extension `Spring Tests` {
         }
 
         @Test
+        func `Construction names the first of mass, stiffness and damping that fails`() {
+            #expect(throws: Spring<Double>.Error.mass) { try Spring(mass: -1.0, stiffness: -1, damping: -1) }
+            #expect(throws: Spring<Double>.Error.stiffness) { try Spring(mass: 1.0, stiffness: 0, damping: -1) }
+            #expect(throws: Spring<Double>.Error.stiffness) { try Spring(frequency: Double.nan, ratio: Double.nan) }
+            #expect(throws: Spring<Double>.Error.damping) { try Spring(frequency: 1.0, ratio: Double.infinity) }
+        }
+
+        @Test
         func `Frequency, ratio and regime follow from mass, stiffness and damping`() throws {
             let springs = try `Spring Tests`.springs()
             #expect(springs.map(\.regime) == [.under, .under, .critical, .over])
