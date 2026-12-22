@@ -84,7 +84,7 @@ extension Spring where Scalar: Exponential.`Protocol` & Trigonometry.Circular {
     }
 
     public func settling(within tolerance: Scalar, from initial: State = .released) -> Scalar? {
-        precondition(tolerance > 0, "A settling tolerance is positive")
+        precondition(tolerance > 0)
         let decay = damping / (2 * mass)
         let square = stiffness / mass
         let pull = initial.velocity + decay * initial.displacement
