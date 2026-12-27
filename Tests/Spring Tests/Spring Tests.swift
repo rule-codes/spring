@@ -201,6 +201,27 @@ extension `Spring Tests` {
         }
 
         @Test
+        func `An undamped spring whose swing equals the tolerance has settled at once`() throws {
+            #expect(try Spring(frequency: 4.0, ratio: 0).settling(within: 1) == 0)
+        }
+
+        @Test(arguments: [0, -0.5, -Double.infinity, Double.nan])
+        func `A moving spring never settles within a tolerance that is not positive`(tolerance: Double) throws {
+            for spring in try `Spring Tests`.springs() {
+                #expect(spring.settling(within: tolerance) == nil)
+            }
+        }
+
+        @Test
+        func `A spring at rest is within a tolerance of zero and not within a negative one`() throws {
+            let rest = Spring<Double>.State(displacement: 0, velocity: 0)
+            for spring in try `Spring Tests`.springs() {
+                #expect(spring.settling(within: 0, from: rest) == 0)
+                #expect(spring.settling(within: -1, from: rest) == nil)
+            }
+        }
+
+        @Test
         func `An undamped spring moving beyond the tolerance never settles`() throws {
             let spring = try Spring(frequency: 4.0, ratio: 0)
             #expect(spring.settling(within: 0.5) == nil)

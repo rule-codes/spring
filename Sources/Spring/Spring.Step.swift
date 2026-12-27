@@ -21,13 +21,14 @@ extension Spring.Step: Sendable where Scalar: Sendable {}
 
 extension Spring where Scalar: Exponential.`Protocol` & Trigonometry.Circular {
     public func step(lasting interval: Scalar) -> Step {
-        let kept = state(at: interval, from: State(displacement: 1, velocity: 0))
+        let released = State.released
+        let kept = state(at: interval, from: released)
         let kicked = state(at: interval, from: State(displacement: 0, velocity: 1))
         return Step(
             interval: interval,
             kept: kept,
             kicked: kicked,
-            pushed: State(displacement: (1 - kept.displacement) / stiffness, velocity: -kept.velocity / stiffness)
+            pushed: State(displacement: (released.displacement - kept.displacement) / stiffness, velocity: -kept.velocity / stiffness)
         )
     }
 }

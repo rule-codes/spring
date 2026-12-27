@@ -21,15 +21,15 @@ extension Spring {
     public init(frequency: Scalar, ratio: Scalar) throws(Error) {
         guard frequency.isFinite, frequency > 0 else { throw .stiffness }
         guard ratio.isFinite, ratio >= 0 else { throw .damping }
-        try self.init(mass: 1, stiffness: frequency * frequency, damping: 2 * ratio * frequency)
+        try self.init(mass: 1, stiffness: frequency * frequency, damping: (ratio + ratio) * frequency)
     }
 
     public var frequency: Scalar { (stiffness / mass).squareRoot() }
 
-    public var ratio: Scalar { damping / (2 * (stiffness * mass).squareRoot()) }
+    public var ratio: Scalar { damping / (stiffness * mass).squareRoot() / 2 }
 
     public var regime: Regime {
-        let discriminant = damping * damping - 4 * mass * stiffness
+        let discriminant = damping * damping / 4 - mass * stiffness
         return discriminant < 0 ? .under : discriminant > 0 ? .over : .critical
     }
 
@@ -41,7 +41,7 @@ extension Spring {
 extension Spring where Scalar: Exponential.`Protocol` & Trigonometry.Circular {
     public func state(at time: Scalar, from initial: State = .released) -> State {
         guard time != 0 else { return initial }
-        let decay = damping / (2 * mass)
+        let decay = damping / (mass + mass)
         let square = stiffness / mass
         let pull = initial.velocity + decay * initial.displacement
         switch regime {
@@ -67,8 +67,8 @@ extension Spring where Scalar: Exponential.`Protocol` & Trigonometry.Circular {
             let spread = (decay * decay - square).squareRoot()
             let slow = spread - decay
             let fast = -spread - decay
-            let first = (initial.velocity - fast * initial.displacement) / (2 * spread)
-            let second = (slow * initial.displacement - initial.velocity) / (2 * spread)
+            let first = (initial.velocity - fast * initial.displacement) / (spread + spread)
+            let second = (slow * initial.displacement - initial.velocity) / (spread + spread)
             let slower = first * Scalar.exp(slow * time)
             let faster = second * Scalar.exp(fast * time)
             return State(displacement: slower + faster, velocity: slow * slower + fast * faster)
@@ -84,8 +84,7 @@ extension Spring where Scalar: Exponential.`Protocol` & Trigonometry.Circular {
     }
 
     public func settling(within tolerance: Scalar, from initial: State = .released) -> Scalar? {
-        precondition(tolerance > 0)
-        let decay = damping / (2 * mass)
+        let decay = damping / (mass + mass)
         let square = stiffness / mass
         let pull = initial.velocity + decay * initial.displacement
         let amplitude: Scalar
@@ -97,18 +96,18 @@ extension Spring where Scalar: Exponential.`Protocol` & Trigonometry.Circular {
             rate = decay
 
         case .critical:
-            amplitude = abs(initial.displacement) + 2 * abs(pull) / (Scalar.exp(1) * decay)
+            amplitude = initial.displacement.magnitude + (pull.magnitude + pull.magnitude) / (Scalar.exp(1) * decay)
             rate = decay / 2
 
         case .over:
             let spread = (decay * decay - square).squareRoot()
-            let first = (initial.velocity - (-spread - decay) * initial.displacement) / (2 * spread)
-            let second = ((spread - decay) * initial.displacement - initial.velocity) / (2 * spread)
-            amplitude = abs(first) + abs(second)
+            let first = (initial.velocity - (-spread - decay) * initial.displacement) / (spread + spread)
+            let second = ((spread - decay) * initial.displacement - initial.velocity) / (spread + spread)
+            amplitude = first.magnitude + second.magnitude
             rate = decay - spread
         }
-        guard amplitude > tolerance else { return 0 }
-        guard rate > 0 else { return nil }
+        if amplitude <= tolerance { return 0 }
+        guard rate > 0, tolerance > 0 else { return nil }
         return Scalar.log(amplitude / tolerance) / rate
     }
 }
