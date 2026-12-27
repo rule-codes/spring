@@ -155,6 +155,24 @@ extension `Spring Tests` {
             }
         }
 
+        @Test(arguments: [
+            (mass: 0.1, stiffness: 1.9, damping: 0.8717797887081347), (mass: 5, stiffness: 23, damping: 21.447610589527216),
+            (mass: 0.1, stiffness: 1.7, damping: 0.8246211251235323), (mass: 3, stiffness: 5, damping: 7.745966692414834),
+        ])
+        func `A spring one rounding away from critical damping moves like its neighbour`(mass: Double, stiffness: Double, damping: Double) throws {
+            let spring = try Spring(mass: mass, stiffness: stiffness, damping: damping)
+            let neighbour = try Spring(mass: mass, stiffness: stiffness, damping: damping * (1 + 1e-6))
+            #expect(spring.regime != .critical)
+            for start in `Spring Tests`.starts {
+                for time in [0.02, 0.3, 1.5] {
+                    #expect(`Spring Tests`.close(spring.state(at: time, from: start), neighbour.state(at: time, from: start), within: 1e-4))
+                }
+                let settled = try #require(spring.settling(within: 1e-3, from: start))
+                #expect(settled > 0 && settled.isFinite)
+                #expect((0...500).allSatisfy { abs(spring.displacement(at: settled + Double($0) / 100, from: start)) <= 1e-3 })
+            }
+        }
+
         @Test
         func `Energy never grows, and without damping it stays the same`() throws {
             let springs = try `Spring Tests`.springs()
